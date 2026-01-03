@@ -11,7 +11,11 @@ import {
   Twitter,
   Linkedin,
   Menu,
-  X
+  X,
+  Mail,
+  Send,
+  User,
+  MessageSquare
 } from 'lucide-react';
 import heroImage from './assets/hero.png';
 
@@ -47,7 +51,7 @@ const Navbar = () => {
           <a href="#services" className="text-sm font-medium hover:text-cyan-400 transition-all px-2">Services</a>
           <a href="#features" className="text-sm font-medium hover:text-cyan-400 transition-all px-2">Technology</a>
           <a href="#about" className="text-sm font-medium hover:text-cyan-400 transition-all px-2">Company</a>
-          <button className="btn btn-primary text-sm py-2 px-6">Get Started</button>
+          <a href="#contact" className="btn btn-primary text-sm py-2 px-6">Get Started</a>
         </div>
 
         {/* Mobile Menu Button */}
@@ -68,7 +72,7 @@ const Navbar = () => {
             <a href="#services" onClick={() => setMobileMenuOpen(false)}>Services</a>
             <a href="#features" onClick={() => setMobileMenuOpen(false)}>Technology</a>
             <a href="#about" onClick={() => setMobileMenuOpen(false)}>Company</a>
-            <button className="btn btn-primary w-full">Get Started</button>
+            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="btn btn-primary w-full text-center">Get Started</a>
           </motion.div>
         )}
       </AnimatePresence>
@@ -91,6 +95,133 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ icon: Icon, title, descriptio
     <p className="text-white/60 leading-relaxed">{description}</p>
   </motion.div>
 );
+
+const ContactSection = () => {
+  const [formStatus, setFormStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setFormStatus('sending');
+
+    const formData = new FormData(e.currentTarget);
+    const data = Object.fromEntries(formData.entries());
+
+    try {
+      const response = await fetch('https://formspree.io/f/xgovlnkr', {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        setFormStatus('success');
+        (e.target as HTMLFormElement).reset();
+      } else {
+        setFormStatus('error');
+      }
+    } catch (error) {
+      setFormStatus('error');
+    }
+  };
+
+  return (
+    <section id="contact" className="relative">
+      <div className="container">
+        <div className="text-center max-w-2xl mx-auto mb-20">
+          <h2 className="text-3xl md-text-5xl font-bold mb-6">Get in Touch</h2>
+          <p className="text-white/60">Partner with Zerava to build the future of your enterprise. Our team of AI experts is ready to help you scale.</p>
+        </div>
+
+        <div className="contact-grid">
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="flex flex-col gap-8"
+          >
+            <div className="glass p-8">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center">
+                  <Mail className="text-purple-400" size={24} />
+                </div>
+                <div>
+                  <h4 className="font-bold">Email Us</h4>
+                  <p className="text-sm text-white/50">zerava.technologies@gmail.com</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="glass p-8">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center">
+                  <MessageSquare className="text-cyan-400" size={24} />
+                </div>
+                <div>
+                  <h4 className="font-bold">Chat with AI Support</h4>
+                  <p className="text-sm text-white/50">Available 24/7 for technical queries.</p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="glass p-8 md-p-12"
+          >
+            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+              <div className="grid md-grid-cols-2 gap-6">
+                <div className="form-group">
+                  <label className="form-label flex items-center gap-2"><User size={14} /> Full Name</label>
+                  <input type="text" name="name" className="form-input" placeholder="John Doe" required />
+                </div>
+                <div className="form-group">
+                  <label className="form-label flex items-center gap-2"><Mail size={14} /> Email Address</label>
+                  <input type="email" name="email" className="form-input" placeholder="john@example.com" required />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label flex items-center gap-2"><Zap size={14} /> Interest</label>
+                <select name="interest" className="form-input">
+                  <option value="enterprise">Enterprise Solutions</option>
+                  <option value="api">API Access</option>
+                  <option value="consulting">AI Consulting</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label flex items-center gap-2"><MessageSquare size={14} /> Message</label>
+                <textarea name="message" className="form-input" placeholder="Tell us about your project..." required></textarea>
+              </div>
+
+              <button
+                type="submit"
+                disabled={formStatus === 'sending'}
+                className="btn btn-primary w-full justify-center text-lg py-4"
+              >
+                {formStatus === 'sending' ? 'Transmitting...' : formStatus === 'success' ? 'Message Sent!' : 'Send Message'}
+                <Send size={18} className={formStatus === 'sending' ? 'animate-pulse' : ''} />
+              </button>
+
+              {formStatus === 'success' && (
+                <p className="text-green-400 text-center text-sm mt-4">Thank you! We'll be in touch shortly.</p>
+              )}
+              {formStatus === 'error' && (
+                <p className="text-red-400 text-center text-sm mt-4">Something went wrong. Please try again or email us directly.</p>
+              )}
+            </form>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 function App() {
   return (
@@ -116,10 +247,10 @@ function App() {
               Zerava Technologies Inc. delivers enterprise-grade AI software that transforms complex data into actionable intelligence.
             </p>
             <div className="flex flex-wrap gap-4">
-              <button className="btn btn-primary">
+              <a href="#contact" className="btn btn-primary">
                 Explore Solutions <ChevronRight size={18} />
-              </button>
-              <button className="btn btn-outline">Meet the AI</button>
+              </a>
+              <a href="#services" className="btn btn-outline">Meet the AI</a>
             </div>
           </motion.div>
 
@@ -204,6 +335,8 @@ function App() {
         </div>
       </section>
 
+      <ContactSection />
+
       {/* Call to Action */}
       <section className="pb-32">
         <div className="container">
@@ -216,8 +349,8 @@ function App() {
               Join hundreds of forward-thinking companies already using Zerava to redefine their industry limits.
             </p>
             <div className="flex flex-wrap justify-center gap-6 relative z-10">
-              <button className="btn btn-primary text-lg px-10 py-4">Get Started Now</button>
-              <button className="btn btn-outline text-lg px-10 py-4">Request a Demo</button>
+              <a href="#contact" className="btn btn-primary text-lg px-10 py-4">Get Started Now</a>
+              <a href="#services" className="btn btn-outline text-lg px-10 py-4">Request a Demo</a>
             </div>
           </div>
         </div>
