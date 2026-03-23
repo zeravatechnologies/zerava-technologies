@@ -275,7 +275,7 @@ const ResearchTimeline = () => (
    SR&ED Section
 -------------------------------------------------------------------*/
 const SREDSection = () => (
-  <section id="sred" className="relative">
+  <section id="sred" className="relative section-block">
     <div className="container">
       <div className="grid md-grid-cols-2 gap-12 items-start">
         <motion.div
@@ -386,7 +386,7 @@ const ContactSection = () => {
   };
 
   return (
-    <section id="contact" className="relative">
+    <section id="contact" className="relative section-block">
       <div className="container">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <div className="section-label" style={{ justifyContent: 'center' }}>Contact</div>
@@ -609,7 +609,7 @@ function App() {
       </div>
 
       {/* ═══════════════════════════ MISSION ════════════════════════════════ */}
-      <section id="mission" className="relative">
+      <section id="mission" className="relative section-block">
         {/* Ambient */}
         <div
           className="absolute blur-100"
@@ -713,7 +713,7 @@ function App() {
       </section>
 
       {/* ═══════════════════════════ PILLARS ════════════════════════════════ */}
-      <section style={{ paddingTop: '60px', paddingBottom: '100px' }}>
+      <section className="section-block">
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <div className="section-label" style={{ justifyContent: 'center' }}>Research Pillars</div>
@@ -775,7 +775,7 @@ function App() {
       </section>
 
       {/* ═══════════════════════════ RESEARCH ═══════════════════════════════ */}
-      <section id="research" style={{ paddingTop: '60px', paddingBottom: '100px' }}>
+      <section id="research" className="section-block">
         <div className="container">
           <div className="grid md-grid-cols-2 gap-16 items-start">
             <motion.div
@@ -832,7 +832,7 @@ function App() {
       <ContactSection />
 
       {/* ═══════════════════════════ CTA ════════════════════════════════════ */}
-      <section className="pb-32">
+      <section className="section-block pb-32">
         <div className="container">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
