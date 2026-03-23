@@ -231,7 +231,7 @@ const statusConfig: Record<string, PhaseStatus> = {
 };
 
 const ResearchTimeline = () => (
-  <div className="flex flex-col gap-6">
+  <div className="flex flex-col gap-8">
     {phaseData.map((phase, i) => {
       const st = statusConfig[phase.status];
       return (
@@ -795,14 +795,14 @@ function App() {
                 We test this through a progressive research programme: behavioural benchmarking, mechanistic interpretability, and finally, clinical integration.
               </p>
 
-              <div className="glass p-6 mb-6">
+              <div className="glass p-6 mb-8">
                 <p className="text-sm font-semibold text-white/80 mb-3">Current Hypothesis (Phase 2)</p>
                 <p className="text-sm text-white/55 leading-relaxed">
                   PSE fine-tuning will produce measurable shifts in activation geometry: patient-state representations will move closer to self-state representations in mid-to-late transformer layers (20–28), with cosine similarity increasing while linear probe separability partially decreases — indicating partial incorporation, not merger.
                 </p>
               </div>
 
-              <div className="glass-subtle p-5">
+              <div className="glass-subtle p-5 mt-2">
                 <p className="text-xs text-white/40 uppercase tracking-wide font-semibold mb-3">Hardware & Stack</p>
                 <div className="flex flex-wrap gap-2">
                   {['Llama 3.1 8B', 'TransformerLens', 'Unsloth / LoRA', 'Ollama', 'Python', '4× 16GB Laptops', 'Open-weight only'].map((tag, i) => (
