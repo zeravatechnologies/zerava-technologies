@@ -32,6 +32,9 @@ export default defineConfig([
 
       // Other configs...
     ],
+
+
+    //comment
     languageOptions: {
       parserOptions: {
         project: ['./tsconfig.node.json', './tsconfig.app.json'],
