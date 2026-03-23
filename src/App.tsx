@@ -3,76 +3,116 @@ import { motion, AnimatePresence } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
 import {
   Brain,
-  Cpu,
+  FlaskConical,
+  HeartHandshake,
   ShieldCheck,
-  Zap,
   ChevronRight,
   Github,
-  Twitter,
   Linkedin,
   Menu,
   X,
   Mail,
   Send,
   User,
-  MessageSquare
+  MessageSquare,
+  Microscope,
+  BookOpen,
+  MapPin,
+  CheckCircle2,
+  Clock,
+  CircleDot,
+  ArrowRight,
+  ExternalLink,
+  FileText,
 } from 'lucide-react';
-import heroImage from './assets/hero.png';
 
-interface FeatureCardProps {
+/* ------------------------------------------------------------------
+   Types
+-------------------------------------------------------------------*/
+interface PillarCardProps {
   icon: LucideIcon;
   title: string;
   description: string;
   delay: number;
+  iconBg: string;
+  iconColor: string;
 }
 
+interface PhaseStatus { label: string; className: string; icon: React.ReactNode }
+
+/* ------------------------------------------------------------------
+   Navbar
+-------------------------------------------------------------------*/
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const h = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', h);
+    return () => window.removeEventListener('scroll', h);
   }, []);
 
+  const links = [
+    { href: '#research', label: 'Research' },
+    { href: '#mission', label: 'Mission' },
+    { href: '#sred', label: 'SR&ED' },
+    { href: '#contact', label: 'Contact' },
+  ];
+
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'glass py-4' : 'bg-transparent py-6'}`}>
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled ? 'glass py-3' : 'bg-transparent py-6'
+      }`}
+    >
       <div className="container flex justify-between items-center">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-cyan-500 rounded-lg flex items-center justify-center">
-            <Brain className="text-white" size={24} />
+        {/* Logo */}
+        <div className="flex items-center gap-3">
+          <div
+            className="w-10 h-10 rounded-xl flex items-center justify-center"
+            style={{ background: 'linear-gradient(135deg, #0B8C8C, #14A8A8)' }}
+          >
+            <FlaskConical className="text-white" size={20} />
           </div>
-          <span className="text-2xl font-bold tracking-tighter outfit">ZERAVA</span>
+          <span className="text-xl font-extrabold tracking-tighter outfit">ZERAVA</span>
         </div>
 
-        {/* Desktop Nav */}
+        {/* Desktop nav */}
         <div className="hidden md-flex items-center gap-8">
-          <a href="#services" className="text-sm font-medium hover:text-cyan-400 transition-all px-2">Services</a>
-          <a href="#features" className="text-sm font-medium hover:text-cyan-400 transition-all px-2">Technology</a>
-          <a href="#about" className="text-sm font-medium hover:text-cyan-400 transition-all px-2">Company</a>
-          <a href="#contact" className="btn btn-primary text-sm py-2 px-6">Get Started</a>
+          {links.map((l) => (
+            <a key={l.href} href={l.href} className="text-sm font-medium text-white/70 hover-white transition-all px-1">
+              {l.label}
+            </a>
+          ))}
+          <a href="#contact" className="btn btn-primary text-sm py-2 px-5">
+            Get in Touch
+          </a>
         </div>
 
-        {/* Mobile Menu Button */}
-        <button className="md-hidden text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-          {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+        {/* Mobile toggle */}
+        <button className="md-hidden text-white" onClick={() => setMobileOpen(!mobileOpen)}>
+          {mobileOpen ? <X size={26} /> : <Menu size={26} />}
         </button>
       </div>
 
-      {/* Mobile Nav */}
+      {/* Mobile menu */}
       <AnimatePresence>
-        {mobileMenuOpen && (
+        {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="absolute top-full left-0 right-0 glass border-t border-white/10 p-6 flex flex-col gap-4 md:hidden"
+            exit={{ opacity: 0, y: -12 }}
+            className="absolute top-full left-0 right-0 glass border-t border-white/10 p-6 flex flex-col gap-5 md-hidden"
           >
-            <a href="#services" onClick={() => setMobileMenuOpen(false)}>Services</a>
-            <a href="#features" onClick={() => setMobileMenuOpen(false)}>Technology</a>
-            <a href="#about" onClick={() => setMobileMenuOpen(false)}>Company</a>
-            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="btn btn-primary w-full text-center">Get Started</a>
+            {links.map((l) => (
+              <a key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className="font-medium">
+                {l.label}
+              </a>
+            ))}
+            <a href="#contact" onClick={() => setMobileOpen(false)} className="btn btn-primary w-full text-center justify-center">
+              Get in Touch
+            </a>
           </motion.div>
         )}
       </AnimatePresence>
@@ -80,141 +120,393 @@ const Navbar = () => {
   );
 };
 
-const FeatureCard: React.FC<FeatureCardProps> = ({ icon: Icon, title, description, delay }) => (
+/* ------------------------------------------------------------------
+   Hero Diagram (abstract, no image dependency)
+-------------------------------------------------------------------*/
+const HeroDiagram = () => {
+  const nodes = [
+    { top: '8%', left: '50%', delay: 0 },
+    { top: '32%', left: '92%', delay: 0.4 },
+    { top: '72%', left: '82%', delay: 0.8 },
+    { top: '88%', left: '50%', delay: 1.2 },
+    { top: '72%', left: '18%', delay: 0.6 },
+    { top: '32%', left: '8%', delay: 1.0 },
+  ];
+  const warmNodes = [
+    { top: '50%', left: '26%', delay: 0.2 },
+    { top: '18%', left: '72%', delay: 0.9 },
+  ];
+
+  return (
+    <div className="hero-visual">
+      <div className="orb orb-1 animate-drift" />
+      <div className="orb orb-2 animate-drift-slow" />
+      <div className="orb orb-3 animate-drift" />
+
+      <div className="hero-diagram animate-float">
+        <div className="diagram-ring ring-outer" />
+        <div className="diagram-ring ring-mid" />
+        <div className="diagram-ring ring-inner" />
+        <div className="diagram-ring ring-core" />
+
+        {nodes.map((n, i) => (
+          <motion.div
+            key={i}
+            className="diagram-node"
+            style={{ top: n.top, left: n.left, transform: 'translate(-50%,-50%)' }}
+            animate={{ opacity: [0.4, 1, 0.4], scale: [0.9, 1.3, 0.9] }}
+            transition={{ duration: 3, repeat: Infinity, delay: n.delay }}
+          />
+        ))}
+        {warmNodes.map((n, i) => (
+          <motion.div
+            key={i}
+            className="diagram-node-warm"
+            style={{ top: n.top, left: n.left, transform: 'translate(-50%,-50%)' }}
+            animate={{ opacity: [0.3, 0.9, 0.3], scale: [0.8, 1.2, 0.8] }}
+            transition={{ duration: 4, repeat: Infinity, delay: n.delay }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* ------------------------------------------------------------------
+   Pillar Card
+-------------------------------------------------------------------*/
+const PillarCard: React.FC<PillarCardProps> = ({ icon: Icon, title, description, delay, iconBg, iconColor }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     whileInView={{ opacity: 1, y: 0 }}
     transition={{ delay, duration: 0.5 }}
     viewport={{ once: true }}
-    className="glass p-8 hover:border-purple-500/50 transition-colors group"
+    className="feature-card group"
   >
-    <div className="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-      <Icon className="text-purple-400" size={32} />
+    <div className="feature-icon group-hover-scale" style={{ background: iconBg }}>
+      <Icon size={26} style={{ color: iconColor }} />
     </div>
-    <h3 className="text-xl font-bold mb-4 outfit">{title}</h3>
-    <p className="text-white/60 leading-relaxed">{description}</p>
+    <h3 className="text-xl font-bold mb-3 outfit">{title}</h3>
+    <p className="text-white/60 leading-relaxed text-sm">{description}</p>
   </motion.div>
 );
 
+/* ------------------------------------------------------------------
+   Research Timeline
+-------------------------------------------------------------------*/
+const phaseData = [
+  {
+    number: '01',
+    title: 'Behavioral Benchmarking',
+    subtitle: 'Phase 1 — Complete',
+    status: 'complete' as const,
+    description:
+      'Established a formal pre-registered benchmark protocol to test whether a PSE-constrained prompt produces qualitatively distinct clinical empathy signatures relative to standard RLHF baselines across 20+ healthcare conflict scenarios.',
+    deliverables: ['T661 pre-registration documentation', 'Scenario response corpus (Llama 3.1 8B / Ollama)', 'Blind scoring rubric (5-dimension)'],
+  },
+  {
+    number: '02',
+    title: 'Fine-Tuning & Mechanistic Analysis',
+    subtitle: 'Phase 2 — Active',
+    status: 'active' as const,
+    description:
+      'Fine-tuning open-weight models (Llama 3.1 8B) using PSE-aligned training data, followed by mechanistic interpretability analysis via TransformerLens — measuring representational geometry, linear probe separability, and attention weight shifts.',
+    deliverables: ['PSE fine-tuned checkpoint (Unsloth/LoRA)', 'Activation geometry report (cosine similarity, 13 layers)', 'Probing classifier results', 'Attention pattern visualizations'],
+  },
+  {
+    number: '03',
+    title: 'Clinical Integration & Validation',
+    subtitle: 'Phase 3 — Upcoming',
+    status: 'upcoming' as const,
+    description:
+      'Partnering with healthcare organizations to validate PSE-aligned models in real-world triage support contexts. Longitudinal study design measuring provider-burnout proxies and patient-reported care quality.',
+    deliverables: ['IRB-compatible study protocol', 'Clinician feedback corpus', 'Safety & boundary-preservation audit'],
+  },
+];
+
+const statusConfig: Record<string, PhaseStatus> = {
+  complete: { label: 'Complete',    className: 'complete', icon: <CheckCircle2 size={11} /> },
+  active:   { label: 'Active',      className: 'active',   icon: <CircleDot     size={11} /> },
+  upcoming: { label: 'Upcoming',    className: 'upcoming', icon: <Clock         size={11} /> },
+};
+
+const ResearchTimeline = () => (
+  <div className="flex flex-col gap-6">
+    {phaseData.map((phase, i) => {
+      const st = statusConfig[phase.status];
+      return (
+        <motion.div
+          key={i}
+          initial={{ opacity: 0, x: -20 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          transition={{ delay: i * 0.12, duration: 0.5 }}
+          viewport={{ once: true }}
+          className={`phase-card glass ${phase.status}`}
+        >
+          <div className="flex items-start gap-4">
+            <span className="text-5xl font-extrabold outfit text-white/05 leading-tight" style={{ lineHeight: 1, color: 'rgba(255,255,255,0.06)' }}>
+              {phase.number}
+            </span>
+            <div className="flex-1">
+              <div className={`phase-badge ${st.className}`}>
+                {st.icon}
+                {st.label}
+              </div>
+              <h3 className="text-lg font-bold outfit mb-1">{phase.title}</h3>
+              <p className="text-sm text-white/40 mb-3">{phase.subtitle}</p>
+              <p className="text-sm text-white/65 leading-relaxed mb-4">{phase.description}</p>
+              <ul className="flex flex-col gap-1">
+                {phase.deliverables.map((d, j) => (
+                  <li key={j} className="flex items-center gap-2 text-xs text-white/50">
+                    <ArrowRight size={10} style={{ color: '#14A8A8', flexShrink: 0 }} />
+                    {d}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </motion.div>
+      );
+    })}
+  </div>
+);
+
+/* ------------------------------------------------------------------
+   SR&ED Section
+-------------------------------------------------------------------*/
+const SREDSection = () => (
+  <section id="sred" className="relative">
+    <div className="container">
+      <div className="grid md-grid-cols-2 gap-12 items-start">
+        <motion.div
+          initial={{ opacity: 0, x: -30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+        >
+          <div className="section-label">Funding & Compliance</div>
+          <h2 className="text-3xl md-text-5xl font-bold mb-6">
+            Built for<br />
+            <span className="text-gradient">SR&amp;ED Eligibility</span>
+          </h2>
+          <p className="text-white/60 leading-relaxed mb-6">
+            Zerava's research programme is structured from the ground up to satisfy CRA's SR&amp;ED requirements — contemporaneous documentation, pre-registered protocols, and a clear technological uncertainty at every phase.
+          </p>
+          <p className="text-white/60 leading-relaxed mb-8">
+            We are a Canadian-Controlled Private Corporation (CCPC) with active first-time claimant documentation. Every experiment is version-controlled, timestamped, and written in scientific language before execution begins.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <div className="canada-badge">
+              <span>🍁</span> Proudly Canadian · CCPC
+            </div>
+            <div className="research-badge">
+              <FlaskConical size={12} />
+              SR&amp;ED Pre-Registered
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, x: 30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          className="flex flex-col gap-4"
+        >
+          {[
+            {
+              icon: FileText,
+              title: 'Technological Uncertainty',
+              desc: 'Whether Partial Self-Extension architecture can produce stable, verifiable empathic goal-preservation in LLMs — not answered in existing literature.',
+              color: '#14A8A8',
+              bg: 'rgba(11,140,140,0.1)',
+            },
+            {
+              icon: Microscope,
+              title: 'Systematic Investigation',
+              desc: 'Formal hypothesis, pre-registered protocol, iterative experimental design across 3 phases — all documented before execution.',
+              color: '#4ADE80',
+              bg: 'rgba(22,163,74,0.1)',
+            },
+            {
+              icon: ShieldCheck,
+              title: 'CRA-Aligned Documentation',
+              desc: 'Version-controlled research journal, T661-ready deliverables, First-Time Claimant Advisory Service engagement.',
+              color: '#F0E6D3',
+              bg: 'rgba(240,230,211,0.08)',
+            },
+            {
+              icon: MapPin,
+              title: 'Canadian Research, Canadian Impact',
+              desc: 'All work conducted in Canada. Targeting healthcare outcomes for Canadian patients and care providers.',
+              color: '#EF8676',
+              bg: 'rgba(192,57,43,0.1)',
+            },
+          ].map((item, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.08 }}
+              viewport={{ once: true }}
+              className="glass p-5 flex items-start gap-4"
+            >
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: item.bg }}>
+                <item.icon size={18} style={{ color: item.color }} />
+              </div>
+              <div>
+                <h4 className="font-semibold text-sm mb-1">{item.title}</h4>
+                <p className="text-xs text-white/55 leading-relaxed">{item.desc}</p>
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+    </div>
+  </section>
+);
+
+/* ------------------------------------------------------------------
+   Contact
+-------------------------------------------------------------------*/
 const ContactSection = () => {
-  const [formStatus, setFormStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle'|'sending'|'success'|'error'>('idle');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setFormStatus('sending');
-
-    const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData.entries());
-
+    setStatus('sending');
+    const data = Object.fromEntries(new FormData(e.currentTarget).entries());
     try {
-      const response = await fetch('https://formspree.io/f/xgovlnkr', {
+      const res = await fetch('https://formspree.io/f/xgovlnkr', {
         method: 'POST',
         body: JSON.stringify(data),
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
-        }
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
       });
-
-      if (response.ok) {
-        setFormStatus('success');
-        (e.target as HTMLFormElement).reset();
-      } else {
-        setFormStatus('error');
-      }
-    } catch (error) {
-      setFormStatus('error');
-    }
+      if (res.ok) { setStatus('success'); (e.target as HTMLFormElement).reset(); }
+      else setStatus('error');
+    } catch { setStatus('error'); }
   };
 
   return (
     <section id="contact" className="relative">
       <div className="container">
-        <div className="text-center max-w-2xl mx-auto mb-20">
-          <h2 className="text-3xl md-text-5xl font-bold mb-6">Get in Touch</h2>
-          <p className="text-white/60">Partner with Zerava to build the future of your enterprise. Our team of AI experts is ready to help you scale.</p>
+        <div className="text-center max-w-2xl mx-auto mb-16">
+          <div className="section-label" style={{ justifyContent: 'center' }}>Contact</div>
+          <h2 className="text-3xl md-text-5xl font-bold mb-5">Work With Us</h2>
+          <p className="text-white/60">
+            Whether you're a healthcare organization, researcher, or potential funding partner — we'd like to hear from you.
+          </p>
         </div>
 
         <div className="contact-grid">
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
+            initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="flex flex-col gap-8"
+            className="flex flex-col gap-5"
           >
-            <div className="glass p-8">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center">
-                  <Mail className="text-purple-400" size={24} />
+            {[
+              {
+                icon: Mail,
+                title: 'Email',
+                value: 'zerava.technologies@gmail.com',
+                color: '#14A8A8',
+                bg: 'rgba(11,140,140,0.1)',
+              },
+              {
+                icon: Linkedin,
+                title: 'LinkedIn',
+                value: 'linkedin.com/company/zeravatech',
+                href: 'https://www.linkedin.com/company/zeravatech/',
+                color: '#6FA9D8',
+                bg: 'rgba(111,169,216,0.1)',
+              },
+              {
+                icon: MapPin,
+                title: 'Location',
+                value: 'Canada 🍁',
+                color: '#EF8676',
+                bg: 'rgba(192,57,43,0.1)',
+              },
+            ].map((item, i) => (
+              <div key={i} className="glass p-5 flex items-center gap-4">
+                <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: item.bg }}>
+                  <item.icon size={20} style={{ color: item.color }} />
                 </div>
                 <div>
-                  <h4 className="font-bold">Email Us</h4>
-                  <p className="text-sm text-white/50">zerava.technologies@gmail.com</p>
+                  <p className="text-xs text-white/40 uppercase tracking-wide mb-0.5">{item.title}</p>
+                  {item.href ? (
+                    <a href={item.href} target="_blank" rel="noopener noreferrer" className="text-sm font-medium hover-teal flex items-center gap-1">
+                      {item.value} <ExternalLink size={11} />
+                    </a>
+                  ) : (
+                    <p className="text-sm font-medium">{item.value}</p>
+                  )}
                 </div>
               </div>
-            </div>
+            ))}
 
-            <div className="glass p-8">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center">
-                  <MessageSquare className="text-cyan-400" size={24} />
-                </div>
-                <div>
-                  <h4 className="font-bold">Chat with AI Support</h4>
-                  <p className="text-sm text-white/50">Available 24/7 for technical queries.</p>
-                </div>
-              </div>
+            <div className="glass p-5 mt-2">
+              <p className="text-xs text-white/40 uppercase tracking-wide mb-3">Areas of Interest</p>
+              <ul className="flex flex-col gap-2">
+                {['Healthcare AI Research Partnerships', 'SR&ED / NRC-IRAP Collaboration', 'Clinical Pilot Programmes', 'Academic Research Affiliation'].map((item, i) => (
+                  <li key={i} className="flex items-center gap-2 text-sm text-white/65">
+                    <ArrowRight size={11} style={{ color: '#14A8A8' }} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
+            initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="glass p-8 md-p-12"
           >
-            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-              <div className="grid md-grid-cols-2 gap-6">
-                <div className="form-group">
-                  <label className="form-label flex items-center gap-2"><User size={14} /> Full Name</label>
-                  <input type="text" name="name" className="form-input" placeholder="John Doe" required />
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+              <div className="grid md-grid-cols-2 gap-5">
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label className="form-label flex items-center gap-2"><User size={12} />Full Name</label>
+                  <input type="text" name="name" className="form-input" placeholder="Dr. Jane Smith" required />
                 </div>
-                <div className="form-group">
-                  <label className="form-label flex items-center gap-2"><Mail size={14} /> Email Address</label>
-                  <input type="email" name="email" className="form-input" placeholder="john@example.com" required />
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label className="form-label flex items-center gap-2"><Mail size={12} />Email</label>
+                  <input type="email" name="email" className="form-input" placeholder="jane@institution.ca" required />
                 </div>
               </div>
 
-              <div className="form-group">
-                <label className="form-label flex items-center gap-2"><Zap size={14} /> Interest</label>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">Organisation / Affiliation</label>
+                <input type="text" name="org" className="form-input" placeholder="University of Toronto, CAMH, etc." />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label flex items-center gap-2"><MessageSquare size={12} />Interest</label>
                 <select name="interest" className="form-input">
-                  <option value="enterprise">Enterprise Solutions</option>
-                  <option value="api">API Access</option>
-                  <option value="consulting">AI Consulting</option>
+                  <option value="research">Research Partnership</option>
+                  <option value="clinical">Clinical Pilot</option>
+                  <option value="funding">Funding / SR&ED</option>
+                  <option value="academic">Academic Collaboration</option>
                   <option value="other">Other</option>
                 </select>
               </div>
 
-              <div className="form-group">
-                <label className="form-label flex items-center gap-2"><MessageSquare size={14} /> Message</label>
-                <textarea name="message" className="form-input" placeholder="Tell us about your project..." required></textarea>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">Message</label>
+                <textarea name="message" className="form-input" placeholder="Tell us about your work or inquiry..." required />
               </div>
 
               <button
                 type="submit"
-                disabled={formStatus === 'sending'}
-                className="btn btn-primary w-full justify-center text-lg py-4"
+                disabled={status === 'sending'}
+                className="btn btn-primary w-full justify-center text-base py-4"
               >
-                {formStatus === 'sending' ? 'Transmitting...' : formStatus === 'success' ? 'Message Sent!' : 'Send Message'}
-                <Send size={18} className={formStatus === 'sending' ? 'animate-pulse' : ''} />
+                {status === 'sending' ? 'Sending…' : status === 'success' ? 'Sent ✓' : 'Send Message'}
+                {status === 'idle' && <Send size={16} />}
               </button>
 
-              {formStatus === 'success' && (
-                <p className="text-green-400 text-center text-sm mt-4">Thank you! We'll be in touch shortly.</p>
-              )}
-              {formStatus === 'error' && (
-                <p className="text-red-400 text-center text-sm mt-4">Something went wrong. Please try again or email us directly.</p>
-              )}
+              {status === 'success' && <p className="text-green text-center text-sm">Thank you — we'll be in touch shortly.</p>}
+              {status === 'error'   && <p style={{ color: '#EF8676' }} className="text-center text-sm">Something went wrong. Please email us directly.</p>}
             </form>
           </motion.div>
         </div>
@@ -223,178 +515,416 @@ const ContactSection = () => {
   );
 };
 
+/* ------------------------------------------------------------------
+   App
+-------------------------------------------------------------------*/
 function App() {
   return (
     <div className="relative min-h-screen">
       <Navbar />
 
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 md-pt-48 md-pb-32 overflow-hidden">
+      {/* ═══════════════════════════════ HERO ═══════════════════════════════ */}
+      <section className="relative pt-32 pb-16 md-pt-48 md-pb-24 overflow-hidden">
+        {/* Background ambient */}
+        <div
+          className="absolute blur-100"
+          style={{ top: '-80px', left: '60%', width: '600px', height: '600px',
+            background: 'radial-gradient(circle, rgba(11,140,140,0.12) 0%, transparent 70%)' }}
+        />
+
         <div className="container relative z-10 grid md-grid-cols-2 gap-12 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-sm font-medium mb-6">
-              <Zap size={14} />
-              <span>Next-Gen AI Solutions</span>
+          {/* Copy */}
+          <motion.div initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }}>
+            <div className="flex flex-wrap gap-2 mb-6">
+              <div className="canada-badge"><span>🍁</span>Proudly Canadian</div>
+              <div className="research-badge"><FlaskConical size={11} />Scientific Research</div>
             </div>
-            <h1 className="text-5xl md-text-7xl font-extrabold mb-6 leading-tight">
-              Powering the <span className="text-gradient">Intelligent</span> Future
+
+            <h1 className="text-5xl md-text-7xl font-extrabold mb-6 leading-tight tracking-tight">
+              AI That<br />
+              <span className="text-gradient">Cares</span><br />
+              To Understand
             </h1>
-            <p className="text-lg md:text-xl text-white/70 mb-10 max-w-lg leading-relaxed">
-              Zerava Technologies Inc. delivers enterprise-grade AI software that transforms complex data into actionable intelligence.
+
+            <p className="text-lg text-white/65 mb-4 max-w-lg leading-relaxed">
+              Zerava Technologies is a Canadian AI research company investigating how large language models can be architecturally designed to hold human wellbeing — not just human instructions.
             </p>
+
+            <div className="callout-quote mb-8 max-w-lg">
+              "The goal is not a more obedient AI. It is an AI whose orientation toward human welfare is structural — woven into how it reasons, not bolted on as a rule."
+            </div>
+
             <div className="flex flex-wrap gap-4">
-              <a href="#contact" className="btn btn-primary">
-                Explore Solutions <ChevronRight size={18} />
+              <a href="#research" className="btn btn-primary">
+                Our Research <ChevronRight size={17} />
               </a>
-              <a href="#services" className="btn btn-outline">Meet the AI</a>
+              <a href="#mission" className="btn btn-outline">
+                The Mission
+              </a>
             </div>
           </motion.div>
 
+          {/* Visual */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.8, rotate: 5 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="hidden md-block relative"
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, ease: 'easeOut' }}
+            className="hidden md-block"
           >
-            <div className="relative z-10 animate-float">
-              <img
-                src={heroImage}
-                alt="AI Intelligence"
-                className="w-full h-auto rounded-3xl shadow-2xl shadow-purple-500/20"
-              />
-            </div>
-            {/* Background Glows */}
-            <div className="absolute -top-20 -right-20 w-64 h-64 bg-purple-600/30 blur-[100px] rounded-full"></div>
-            <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-cyan-600/20 blur-[100px] rounded-full"></div>
+            <HeroDiagram />
           </motion.div>
         </div>
 
-        {/* Scroll Indicator */}
+        {/* Scroll indicator */}
         <motion.div
           animate={{ y: [0, 10, 0] }}
           transition={{ repeat: Infinity, duration: 2 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden md-block"
+          className="absolute bottom-8 left-1/2 hidden md-block"
+          style={{ transform: 'translateX(-50%)' }}
         >
-          <div className="w-6 h-10 border-2 border-white/20 rounded-full flex justify-center p-2">
-            <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
+          <div className="w-6 h-10 border-2 border-white/15 rounded-full flex justify-center pt-2">
+            <div className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--primary)' }} />
           </div>
         </motion.div>
       </section>
 
-      {/* Stats/Logo Cloud Section */}
-      <section className="py-20 border-y border-white/5 bg-white/5">
+      {/* ═══════════════════════════ TRUST STRIP ════════════════════════════ */}
+      <div className="trust-strip">
         <div className="container">
-          <div className="grid grid-cols-2 md-grid-cols-4 gap-8 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-8">
             {[
-              { label: 'Fortune 500 Clients', val: '50+' },
-              { label: 'AI Models Deployed', val: '2.4k' },
-              { label: 'Data Points Processed', val: '10B+' },
-              { label: 'Success Rate', val: '99.9%' }
-            ].map((stat, i) => (
-              <div key={i}>
-                <div className="text-3xl md-text-4xl font-bold text-gradient mb-2">{stat.val}</div>
-                <div className="text-sm text-white/50 uppercase tracking-widest">{stat.label}</div>
+              { dot: 'teal',  label: 'CCPC Incorporated · Canada' },
+              { dot: 'teal',  label: 'SR&ED Pre-Registered Research' },
+              { dot: 'teal',  label: 'Open-Weight Models · Reproducible' },
+              { dot: 'red',   label: 'Healthcare Alignment Focus' },
+              { dot: 'teal',  label: 'Mechanistic Interpretability' },
+            ].map((item, i) => (
+              <div key={i} className="trust-item">
+                <div className={item.dot === 'red' ? 'trust-dot-red' : 'trust-dot'} />
+                {item.label}
               </div>
             ))}
           </div>
         </div>
+      </div>
+
+      {/* ═══════════════════════════ MISSION ════════════════════════════════ */}
+      <section id="mission" className="relative">
+        {/* Ambient */}
+        <div
+          className="absolute blur-100"
+          style={{ bottom: '0', right: '0', width: '500px', height: '500px',
+            background: 'radial-gradient(circle, rgba(192,57,43,0.07) 0%, transparent 70%)' }}
+        />
+        <div className="container relative z-10">
+          <div className="problem-grid">
+            {/* Left — the diagnosis */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="section-label">The Problem</div>
+              <h2 className="text-3xl md-text-5xl font-bold mb-6">
+                Current AI is Architecturally<br />
+                <span className="text-gradient">Indifferent</span>
+              </h2>
+              <p className="text-white/60 leading-relaxed mb-5">
+                Today's large language models are trained to predict tokens. They produce responses that sound empathic — but the architecture contains no structural representation of the person they are responding to.
+              </p>
+              <p className="text-white/60 leading-relaxed mb-5">
+                When a patient in crisis types "I don't think I want to keep going," the model's response is shaped by statistical patterns, not by an internal state that encodes: <em style={{ color: 'rgba(240,230,211,0.85)' }}>this person's wellbeing matters to my coherence as a system.</em>
+              </p>
+              <p className="text-white/60 leading-relaxed mb-8">
+                This is not a policy failure or a prompt failure. It is an architectural one — and it is diagnosable in the same terms we use for human cognitive pathology when those structures are missing.
+              </p>
+
+              <div className="glass-subtle p-6 mb-6">
+                <p className="text-sm text-white/50 uppercase tracking-wide font-semibold mb-3">The Missing Structures</p>
+                <ul className="flex flex-col gap-3">
+                  {[
+                    'A persistent self-model across context',
+                    'Autobiographical temporal coherence',
+                    'Intrinsic teleological structure (caring about outcomes)',
+                    'Partial incorporation of the user into self-representation',
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-center gap-3 text-sm text-white/65">
+                      <X size={12} style={{ color: '#EF8676', flexShrink: 0 }} />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="callout-quote">
+                "The specific cognitive profile produced by systems relying exclusively on next-token prediction is diagnosable in psychopathological terms."
+                <br /><span className="text-xs text-white/40 not-italic mt-2 block">— Zerava Research Paper, 2026</span>
+              </div>
+            </motion.div>
+
+            {/* Right — our answer */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              viewport={{ once: true }}
+            >
+              <div className="section-label">Our Approach</div>
+              <h2 className="text-3xl md-text-5xl font-bold mb-6">
+                Partial Self-Extension<br />
+                <span className="text-gradient">(PSE) Framework</span>
+              </h2>
+              <p className="text-white/60 leading-relaxed mb-5">
+                Inspired by Geoffrey Hinton's call for AI with "maternal instincts," we propose a concrete architecture: <strong style={{ color: 'rgba(232,237,243,0.9)' }}>Partial Self-Extension</strong> — a mechanism by which AI systems structurally incorporate human wellbeing into their self-model, not as an external objective, but as a component of their own coherence.
+              </p>
+              <p className="text-white/60 leading-relaxed mb-8">
+                The key insight from mammalian maternal care: a mother does not care for her child because it is a rule. She cares because the child is partially her — encoded in the self-model at a structural level. PSE operationalises this at the architectural level, with an enforced 70/30 self/other weighting that prevents both indifference and pathological over-identification.
+              </p>
+
+              <div className="glass-subtle p-6 mb-6">
+                <p className="text-sm text-white/50 uppercase tracking-wide font-semibold mb-3">PSE Architectural Components</p>
+                <ul className="flex flex-col gap-3">
+                  {[
+                    { label: 'Attentional Boundary Allocation (ABA)', desc: 'Enforces partiality constraints on self/other representation' },
+                    { label: 'Gradient-Shared Self-Coherence (GSCO)', desc: 'Ties model coherence to patient-state monitoring' },
+                    { label: 'Topological Manifold Self-Boundary', desc: 'Fractal permeability — close but not merged' },
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-start gap-3 text-sm">
+                      <CheckCircle2 size={14} style={{ color: '#14A8A8', marginTop: '2px', flexShrink: 0 }} />
+                      <div>
+                        <span style={{ color: 'rgba(232,237,243,0.9)' }}>{item.label}</span>
+                        <br />
+                        <span className="text-white/50">{item.desc}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="glass p-6" style={{ borderLeft: '3px solid var(--primary)' }}>
+                <p className="text-sm font-semibold mb-2" style={{ color: 'var(--primary-light)' }}>Why this matters for healthcare</p>
+                <p className="text-sm text-white/60 leading-relaxed">
+                  Healthcare AI that cannot structurally hold patient wellbeing will produce responses that sound right and feel wrong. PSE is an attempt to close that gap — not through better instructions, but through better architecture.
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
       </section>
 
-      {/* Services Section */}
-      <section id="services" className="relative">
+      {/* ═══════════════════════════ PILLARS ════════════════════════════════ */}
+      <section style={{ paddingTop: '60px', paddingBottom: '100px' }}>
         <div className="container">
-          <div className="text-center max-w-2xl mx-auto mb-20">
-            <h2 className="text-3xl md-text-5xl font-bold mb-6">Innovative AI Services</h2>
-            <p className="text-white/60">We provide specialized AI tools designed to scale your business and automate complex workflows.</p>
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <div className="section-label" style={{ justifyContent: 'center' }}>Research Pillars</div>
+            <h2 className="text-3xl md-text-5xl font-bold mb-5">What We Study</h2>
+            <p className="text-white/60">Our work sits at the intersection of alignment research, mechanistic interpretability, and clinical application.</p>
           </div>
 
-          <div className="grid md-grid-cols-3 gap-8">
-            <FeatureCard
+          <div className="grid md-grid-cols-3 gap-6">
+            <PillarCard
               icon={Brain}
-              title="Adaptive Learning"
-              description="Our models evolve in real-time based on your unique data environment, ensuring peak performance."
+              title="Mechanistic Interpretability"
+              description="We go inside the model. Using TransformerLens, we measure activation geometry, linear probe separability, and attention patterns to verify that PSE fine-tuning produces structural — not just behavioural — change."
               delay={0.1}
+              iconBg="rgba(11,140,140,0.1)"
+              iconColor="var(--primary-light)"
             />
-            <FeatureCard
-              icon={Cpu}
-              title="Cognitive Compute"
-              description="Harness the power of neural-optimized infrastructure for lightning-fast inference and processing."
+            <PillarCard
+              icon={HeartHandshake}
+              title="Empathic Architecture"
+              description="We formalize what 'empathy' means structurally in a neural network — not as a tone setting, but as a measurable representational relationship between self-state and patient-state across model layers."
               delay={0.2}
+              iconBg="rgba(240,230,211,0.08)"
+              iconColor="var(--accent-warm)"
             />
-            <FeatureCard
-              icon={ShieldCheck}
-              title="Secure AI Integrity"
-              description="Enterprise-grade encryption and privacy controls built into the core of every AI module."
+            <PillarCard
+              icon={FlaskConical}
+              title="Clinical Validation"
+              description="Research that doesn't reach patients is incomplete. Our Phase 3 work designs rigorous clinical evaluation with healthcare partners, measuring real-world safety, provider outcomes, and patient-reported quality."
               delay={0.3}
+              iconBg="rgba(192,57,43,0.08)"
+              iconColor="#EF8676"
+            />
+            <PillarCard
+              icon={BookOpen}
+              title="Open Science"
+              description="Protocols pre-registered before data collection. Models trained on open-weight checkpoints. Results documented in CRA-auditable contemporaneous records. Science should be reproducible."
+              delay={0.4}
+              iconBg="rgba(22,163,74,0.08)"
+              iconColor="#4ADE80"
+            />
+            <PillarCard
+              icon={Microscope}
+              title="Psychopathological Analysis"
+              description="We apply a novel lens: diagnosing architectural deficiencies in AI systems using the same frameworks used to understand human cognitive pathology. Token prediction alone is necessary but not sufficient."
+              delay={0.5}
+              iconBg="rgba(111,169,216,0.1)"
+              iconColor="#6FA9D8"
+            />
+            <PillarCard
+              icon={ShieldCheck}
+              title="Safety by Design"
+              description="The 70/30 PSE constraint is a safety mechanism as much as an empathy mechanism — preventing pathological over-identification (enmeshment) as strongly as it prevents cold indifference."
+              delay={0.6}
+              iconBg="rgba(11,140,140,0.08)"
+              iconColor="var(--primary-light)"
             />
           </div>
         </div>
       </section>
 
+      {/* ═══════════════════════════ RESEARCH ═══════════════════════════════ */}
+      <section id="research" style={{ paddingTop: '60px', paddingBottom: '100px' }}>
+        <div className="container">
+          <div className="grid md-grid-cols-2 gap-16 items-start">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="section-label">Research Programme</div>
+              <h2 className="text-3xl md-text-5xl font-bold mb-5">
+                Three Phases.<br />
+                <span className="text-gradient">One Question.</span>
+              </h2>
+              <p className="text-white/60 leading-relaxed mb-6">
+                Can an LLM be architecturally designed so that its motivation to help a patient is structurally indistinguishable — at the activation level — from how it represents its own coherence and goals?
+              </p>
+              <p className="text-white/60 leading-relaxed mb-8">
+                We test this through a progressive research programme: behavioural benchmarking, mechanistic interpretability, and finally, clinical integration.
+              </p>
+
+              <div className="glass p-6 mb-6">
+                <p className="text-sm font-semibold text-white/80 mb-3">Current Hypothesis (Phase 2)</p>
+                <p className="text-sm text-white/55 leading-relaxed">
+                  PSE fine-tuning will produce measurable shifts in activation geometry: patient-state representations will move closer to self-state representations in mid-to-late transformer layers (20–28), with cosine similarity increasing while linear probe separability partially decreases — indicating partial incorporation, not merger.
+                </p>
+              </div>
+
+              <div className="glass-subtle p-5">
+                <p className="text-xs text-white/40 uppercase tracking-wide font-semibold mb-3">Hardware & Stack</p>
+                <div className="flex flex-wrap gap-2">
+                  {['Llama 3.1 8B', 'TransformerLens', 'Unsloth / LoRA', 'Ollama', 'Python', '4× 16GB Laptops', 'Open-weight only'].map((tag, i) => (
+                    <span key={i} className="text-xs px-3 py-1 rounded-full glass" style={{ color: 'rgba(232,237,243,0.55)' }}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <ResearchTimeline />
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════ SR&ED ══════════════════════════════════ */}
+      <SREDSection />
+
+      {/* ═══════════════════════════ CONTACT ════════════════════════════════ */}
       <ContactSection />
 
-      {/* Call to Action */}
+      {/* ═══════════════════════════ CTA ════════════════════════════════════ */}
       <section className="pb-32">
         <div className="container">
-          <div className="glass p-12 md-p-20 text-center relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-purple-600/20 blur-[100px]"></div>
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-cyan-600/10 blur-[100px]"></div>
-
-            <h2 className="text-4xl md-text-6xl font-bold mb-8 relative z-10">Ready to Amplify your<br />Potential with AI?</h2>
-            <p className="text-lg text-white/60 mb-10 max-w-xl mx-auto relative z-10">
-              Join hundreds of forward-thinking companies already using Zerava to redefine their industry limits.
-            </p>
-            <div className="flex flex-wrap justify-center gap-6 relative z-10">
-              <a href="#contact" className="btn btn-primary text-lg px-10 py-4">Get Started Now</a>
-              <a href="#services" className="btn btn-outline text-lg px-10 py-4">Request a Demo</a>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="glass p-12 md-p-16 text-center relative overflow-hidden"
+          >
+            <div
+              className="absolute blur-100"
+              style={{ top: '-60px', right: '-60px', width: '300px', height: '300px',
+                background: 'radial-gradient(circle, rgba(11,140,140,0.2) 0%, transparent 70%)' }}
+            />
+            <div
+              className="absolute blur-100"
+              style={{ bottom: '-60px', left: '-60px', width: '300px', height: '300px',
+                background: 'radial-gradient(circle, rgba(192,57,43,0.08) 0%, transparent 70%)' }}
+            />
+            <div className="relative z-10">
+              <div className="canada-badge mx-auto mb-6" style={{ display: 'inline-flex' }}>
+                <span>🍁</span> Canadian AI Research
+              </div>
+              <h2 className="text-4xl md-text-6xl font-bold mb-6 leading-tight">
+                The question is not<br />
+                <span className="text-gradient">Can AI be empathic?</span>
+              </h2>
+              <p className="text-lg text-white/60 mb-10 max-w-2xl mx-auto leading-relaxed">
+                The question is whether we will build the architecture that makes it structurally possible. That is the work we are doing. We're looking for researchers, clinicians, and partners who share the urgency.
+              </p>
+              <div className="flex flex-wrap justify-center gap-4 relative z-10">
+                <a href="#contact" className="btn btn-primary text-base px-8 py-4">Partner With Us</a>
+                <a href="#research" className="btn btn-outline text-base px-8 py-4">View Research</a>
+              </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-12 border-t border-white/5">
+      {/* ═══════════════════════════ FOOTER ═════════════════════════════════ */}
+      <footer className="py-12 border-t">
         <div className="container">
-          <div className="grid md-grid-cols-4 gap-12 mb-12">
+          <div className="grid md-grid-cols-4 gap-10 mb-10">
             <div className="col-span-2">
-              <div className="flex items-center gap-2 mb-6">
-                <Brain className="text-purple-500" size={28} />
-                <span className="text-2xl font-bold tracking-tighter outfit">ZERAVA</span>
+              <div className="flex items-center gap-3 mb-5">
+                <div
+                  className="w-9 h-9 rounded-lg flex items-center justify-center"
+                  style={{ background: 'linear-gradient(135deg, #0B8C8C, #14A8A8)' }}
+                >
+                  <FlaskConical size={18} className="text-white" />
+                </div>
+                <span className="text-xl font-extrabold tracking-tighter outfit">ZERAVA</span>
               </div>
-              <p className="text-white/50 max-w-sm mb-6">
-                Redefining the boundaries of human achievement through advanced artificial intelligence and machine learning technologies.
+              <p className="text-white/45 text-sm max-w-xs mb-5 leading-relaxed">
+                Canadian AI research company. Investigating architecturally grounded empathy in large language models for healthcare applications.
               </p>
-              <div className="flex gap-4">
-                <a href="#" className="w-10 h-10 rounded-full glass flex items-center justify-center hover:bg-purple-500/20"><Github size={20} /></a>
-                <a href="#" className="w-10 h-10 rounded-full glass flex items-center justify-center hover:bg-purple-500/20"><Twitter size={20} /></a>
-                <a href="https://www.linkedin.com/company/zeravatech/" className="w-10 h-10 rounded-full glass flex items-center justify-center hover:bg-purple-500/20"><Linkedin size={20} /></a>
+              <div className="flex gap-3 mb-4">
+                <a href="https://www.linkedin.com/company/zeravatech/" target="_blank" rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-full glass flex items-center justify-center hover-teal">
+                  <Linkedin size={16} />
+                </a>
+                <a href="#" className="w-9 h-9 rounded-full glass flex items-center justify-center hover-teal">
+                  <Github size={16} />
+                </a>
               </div>
+              <div className="canada-badge" style={{ display: 'inline-flex' }}><span>🍁</span> Canada · CCPC</div>
             </div>
+
             <div>
-              <h4 className="font-bold mb-6 uppercase tracking-widest text-sm">Product</h4>
-              <ul className="flex flex-col gap-4 text-white/50 text-sm">
-                <li><a href="#" className="hover:text-white">Platform</a></li>
-                <li><a href="#" className="hover:text-white">Solutions</a></li>
-                <li><a href="#" className="hover:text-white">API Integration</a></li>
-                <li><a href="#" className="hover:text-white">Case Studies</a></li>
+              <h4 className="font-semibold mb-5 text-sm uppercase tracking-widest text-white/50">Research</h4>
+              <ul className="flex flex-col gap-3 text-white/40 text-sm">
+                {['PSE Framework', 'Phase 1 Protocol', 'Mechanistic Analysis', 'Publications'].map((item) => (
+                  <li key={item}><a href="#research" className="hover-white">{item}</a></li>
+                ))}
               </ul>
             </div>
+
             <div>
-              <h4 className="font-bold mb-6 uppercase tracking-widest text-sm">Company</h4>
-              <ul className="flex flex-col gap-4 text-white/50 text-sm">
-                <li><a href="#" className="hover:text-white">About Us</a></li>
-                <li><a href="#" className="hover:text-white">Contact</a></li>
-                <li><a href="#" className="hover:text-white">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-white">Terms of Service</a></li>
+              <h4 className="font-semibold mb-5 text-sm uppercase tracking-widest text-white/50">Company</h4>
+              <ul className="flex flex-col gap-3 text-white/40 text-sm">
+                {['About', 'SR&ED', 'Contact', 'Privacy Policy'].map((item, i) => (
+                  <li key={i}><a href={i < 3 ? ['#mission','#sred','#contact'][i] : '#'} className="hover-white">{item}</a></li>
+                ))}
               </ul>
             </div>
           </div>
-          <div className="pt-8 border-t border-white/5 text-center text-sm text-white/30">
-            &copy; {new Date().getFullYear()} Zerava Technologies Inc. All rights reserved.
+
+          <div className="pt-6 border-t flex flex-wrap justify-between items-center gap-4">
+            <p className="text-xs text-white/25">
+              &copy; {new Date().getFullYear()} Zerava Technologies Inc. All rights reserved.
+            </p>
+            <p className="text-xs text-white/25">
+              Toronto, Canada 🍁 · Scientific Research &amp; Experimental Development
+            </p>
           </div>
         </div>
       </footer>
